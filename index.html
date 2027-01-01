@@ -76,17 +76,126 @@ footer{text-align:center;color:#a3988f;font-size:10px;letter-spacing:1px;padding
   </div>
 </section>
 
-<section class="card" aria-live="polite">
-  <h2 class="section-title">計算結果</h2>
-  <div class="resultbox">
-    <div class="result-label">換算後商品成本</div>
-    <div class="result-number" id="cost">NT$2,301</div>
-  </div>
-  <div class="resultbox primary">
-    <div class="result-label">建議販售價格</div>
-    <div class="result-number" id="price">NT$5,780</div>
+<script>
+const $ = id => document.getElementById(id);
+let mode = "self";
 
-</section>
+const fmt = n => "NT$" + Math.round(n).toLocaleString("zh-TW");
+
+function rounded80(n) {
+  return Math.max(80, Math.ceil((n - 80) / 100) * 100 + 80);
+}
+
+function calculate() {
+  const krw = Number($("krw").value);
+  let cost = NaN;
+
+  if (mode === "self") {
+    const rate = Number($("rate").value);
+    const extra = Number($("extra").value);
+
+    if (krw >= 0 && rate > 0 && extra >= 0) {
+      cost = krw / rate + extra;
+    }
+
+    $("formulaNote").textContent =
+      "成本＝韓元進價 ÷ 實際匯率 ＋ 每件額外成本。";
+
+  } else {
+    const factor = Number($("factor").value);
+
+    if (krw >= 0 && factor > 0) {
+      cost = krw / factor;
+    }
+
+    $("formulaNote").textContent =
+      "成本＝韓元進價 ÷ 追加補貨成本係數。係數可自行修改。";
+  }
+
+  const valid = Number.isFinite(cost) && cost >= 0 &&
+    (mode === "self"
+      ? Number($("rate").value) > 0
+      : Number($("factor").value) > 0);
+
+  if (!valid) {
+    $("cost").textContent = "—";
+    $("price").textContent = "—";
+    return;
+  }
+
+  const theoretical = cost * 3.2;
+  const price = rounded80(theoretical);
+
+  $("cost").textContent = fmt(cost);
+  $("price").textContent = fmt(price);
+}
+
+function setMode(next) {
+  mode = next;
+
+  const self = mode === "self";
+
+  $("selfFields").hidden = !self;
+  $("proxyFields").hidden = self;
+
+  $("selfBtn").classList.toggle("active", self);
+  $("proxyBtn").classList.toggle("active", !self);
+
+  $("selfBtn").setAttribute("aria-pressed", String(self));
+  $("proxyBtn").setAttribute("aria-pressed", String(!self));
+
+  calculate();
+}
+
+["krw", "rate", "extra", "factor"].forEach(id => {
+  $(id).addEventListener("input", calculate);
+});
+
+$("selfBtn").addEventListener("click", () => setMode("self"));
+$("proxyBtn").addEventListener("click", () => setMode("proxy"));
+
+$("resetBtn").addEventListener("click", () => {
+  $("krw").value = 100000;
+  $("rate").value = 46.5;
+  $("extra").value = 150;
+  $("factor").value = 40;
+
+  calculate();
+});
+
+$("copyBtn").addEventListener("click", async () => {
+  const text = [
+    "DONNA 韓貨成本計算",
+    "採購方式：" + (mode === "self" ? "韓國採購" : "追加補貨"),
+    "韓元進價：₩" + Number($("krw").value || 0).toLocaleString("zh-TW"),
+    mode === "self"
+      ? "實際匯率：" + $("rate").value
+      : "追加補貨成本係數：" + $("factor").value,
+    mode === "self"
+      ? "每件額外成本：NT$" + $("extra").value
+      : "",
+    "商品成本：" + $("cost").textContent,
+    "建議售價：" + $("price").textContent
+  ].filter(Boolean).join("\n");
+
+  try {
+    await navigator.clipboard.writeText(text);
+
+    $("copyBtn").textContent = "已複製 ✓";
+
+    setTimeout(() => {
+      $("copyBtn").textContent = "複製計算結果";
+    }, 1600);
+
+  } catch (e) {
+    window.prompt("請複製以下內容：", text);
+  }
+});
+
+calculate();
+</script>
+</body>
+</html>
 <footer>DONNA BOUTIQUE · MADE FOR DAILY USE</footer>
 </main>
 
