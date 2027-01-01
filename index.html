@@ -70,10 +70,13 @@ footer{text-align:center;color:#a3988f;font-size:10px;letter-spacing:1px;padding
   </div>
 
   <div id="proxyFields" hidden>
-    <label for="factor">追加補貨成本係數</label>
-    <input id="factor" type="number" inputmode="decimal" min="0.01" step="0.1" value="40">
-   <div class="field-note">以韓元進價 ÷ 上方成本係數換算台幣成本；係數可自行修改。</div>
-  </div>
+  <label for="factor">追加補貨成本係數</label>
+  <input id="factor" type="number" inputmode="decimal" min="0.01" step="0.1" value="40">
+  <div class="field-note">以韓元進價 ÷ 上方成本係數換算台幣成本；係數可自行修改。</div>
+
+  <label for="proxyExtra">每件額外成本（NT$）</label>
+  <input id="proxyExtra" type="number" inputmode="decimal" min="0" step="1" value="100">
+</div>
 </section>
 
   <section class="card" aria-live="polite">
@@ -121,10 +124,11 @@ function calculate() {
 
   } else {
     const factor = Number($("factor").value);
+const extra = Number($("proxyExtra").value);
 
-    if (krw >= 0 && factor > 0) {
-      cost = krw / factor;
-    }
+if (krw >= 0 && factor > 0 && extra >= 0) {
+  cost = krw / factor + extra;
+}
 
     $("formulaNote").textContent =
       "成本＝韓元進價 ÷ 追加補貨成本係數。係數可自行修改。";
@@ -165,7 +169,7 @@ function setMode(next) {
   calculate();
 }
 
-["krw", "rate", "extra", "factor"].forEach(id => {
+["krw", "rate", "extra", "factor", "proxyExtra"].forEach(id => {
   $(id).addEventListener("input", calculate);
 });
 
