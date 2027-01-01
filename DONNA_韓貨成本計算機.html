@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="DONNA計算機">
+<meta name="theme-color" content="#f4eee8">
+<title>DONNA｜韓貨成本計算機</title>
+<style>
+:root{--bg:#f4eee8;--card:#fffdfb;--ink:#39332e;--muted:#8d8178;--line:#e8ded5;--accent:#5b4b40;--soft:#eee4db;--good:#426b54}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:calc(22px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+main{max-width:460px;margin:0 auto}
+header{text-align:center;padding:8px 0 18px}
+.brand{font-family:Georgia,serif;font-size:30px;letter-spacing:3px;font-weight:600}
+.subtitle{font-size:10px;letter-spacing:3px;color:var(--muted);margin-top:5px}
+.card{background:var(--card);border:1px solid rgba(110,90,75,.08);border-radius:18px;padding:18px;margin:13px 0;box-shadow:0 5px 18px rgba(70,50,35,.035)}
+.section-title{font-size:14px;font-weight:700;margin:0 0 14px}
+.switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#eee7e1;padding:5px;border-radius:12px}
+.switch button{border:0;border-radius:9px;padding:12px 8px;background:transparent;color:var(--muted);font-size:14px;font-weight:600}
+.switch button.active{background:white;color:var(--ink);box-shadow:0 2px 7px rgba(50,35,20,.08)}
+label{display:block;font-size:13px;color:#71665e;margin:14px 0 7px}
+input{width:100%;border:1px solid var(--line);border-radius:11px;padding:13px 12px;font-size:18px;color:var(--ink);background:#fff;font-variant-numeric:tabular-nums;outline:none}
+input:focus{border-color:#a99482;box-shadow:0 0 0 3px rgba(169,148,130,.13)}
+input:disabled{background:#f4f0ec;color:#9b9189}
+.field-note{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.resultbox{background:var(--soft);border-radius:14px;padding:16px;margin-top:12px}
+.result-label{font-size:12px;color:#776a60}
+.result-number{font-size:30px;font-weight:750;letter-spacing:-.5px;margin-top:6px;font-variant-numeric:tabular-nums}
+.resultbox.primary{background:#e8ddd2}
+.resultbox.primary .result-number{font-size:34px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+.stat{border-top:1px solid var(--line);padding-top:12px}
+.stat .value{font-size:19px;font-weight:700;margin-top:5px;font-variant-numeric:tabular-nums}
+.stat .name{font-size:12px;color:var(--muted)}
+.note{font-size:11px;line-height:1.6;color:var(--muted);margin:12px 2px 0}
+.actions{display:flex;gap:9px;margin-top:14px}
+.actions button{flex:1;border:1px solid var(--line);background:white;border-radius:10px;padding:12px;font-size:13px;color:var(--ink)}
+.actions button.dark{background:var(--accent);color:white;border-color:var(--accent)}
+footer{text-align:center;color:#a3988f;font-size:10px;letter-spacing:1px;padding:18px 0 5px}
+@media(max-width:360px){.result-number{font-size:26px}.resultbox.primary .result-number{font-size:30px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand">DONNA</div>
+  <div class="subtitle">KOREA COST CALCULATOR</div>
+</header>
+
+<section class="card">
+  <h1 class="section-title">採購方式</h1>
+  <div class="switch" role="group" aria-label="選擇採購方式">
+    <button id="selfBtn" class="active" type="button" aria-pressed="true">韓國採購</button>
+    <button id="proxyBtn" type="button" aria-pressed="false">追加補貨</button>
+  </div>
+
+  <label for="krw">韓國商品進價（韓元 ₩）</label>
+  <input id="krw" type="number" inputmode="numeric" min="0" step="100" value="100000" placeholder="輸入韓元金額">
+
+  <div id="selfFields">
+    <label for="rate">實際匯率（韓元 ÷ 台幣）</label>
+    <input id="rate" type="number" inputmode="decimal" min="0.01" step="0.01" value="46.5">
+    <label for="extra">每件額外成本（新台幣）</label>
+    <input id="extra" type="number" inputmode="decimal" min="0" step="1" value="150">
+    <div class="field-note">韓國採購預設每件加 NT$150，可依實際平均成本調整。</div>
+  </div>
+
+  <div id="proxyFields" hidden>
+    <label for="factor">追加補貨成本係數</label>
+    <input id="factor" type="number" inputmode="decimal" min="0.01" step="0.1" value="40">
+    <div class="field-note">追加補貨以韓元進價 ÷ 40 換算台幣成本；係數可自行修改。</div>
+  </div>
+</section>
+
+<section class="card">
+  <h2 class="section-title">售價設定</h2>
+  <label for="margin">目標毛利率（%）</label>
+  <input id="margin" type="number" inputmode="decimal" min="0" max="99.9" step="1" value="60">
+  <div class="field-note">系統依成本與目標毛利率計算售價，並將售價往上調整為尾數 80。</div>
+</section>
+
+<section class="card" aria-live="polite">
+  <h2 class="section-title">計算結果</h2>
+  <div class="resultbox">
+    <div class="result-label">換算後商品成本</div>
+    <div class="result-number" id="cost">NT$2,301</div>
+  </div>
+  <div class="resultbox primary">
+    <div class="result-label">建議販售價格</div>
+    <div class="result-number" id="price">NT$5,780</div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="name">預估毛利額</div><div class="value" id="profit">NT$3,479</div></div>
+    <div class="stat"><div class="name">實際毛利率</div><div class="value" id="actual">60.2%</div></div>
+  </div>
+  <p class="note" id="formulaNote">成本＝韓元進價 ÷ 實際匯率 ＋ 每件額外成本。</p>
+  <div class="actions">
+    <button type="button" id="resetBtn">恢復預設值</button>
+    <button type="button" class="dark" id="copyBtn">複製計算結果</button>
+  </div>
+</section>
+<footer>DONNA BOUTIQUE · MADE FOR DAILY USE</footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let mode = "self";
+const fmt = n => "NT$" + Math.round(n).toLocaleString("zh-TW");
+function rounded80(n) {
+  // 找到大於或等於理論售價、且尾數為 80 的最小價格
+  return Math.max(80, Math.ceil((n - 80) / 100) * 100 + 80);
+}
+function calculate() {
+  const krw = Number($("krw").value);
+  const margin = Number($("margin").value);
+  let cost = NaN, theoretical = NaN;
+
+  if (mode === "self") {
+    const rate = Number($("rate").value);
+    const extra = Number($("extra").value);
+    if (krw >= 0 && rate > 0 && extra >= 0) cost = krw / rate + extra;
+    $("formulaNote").textContent = "成本＝韓元進價 ÷ 實際匯率 ＋ 每件額外成本。";
+  } else {
+    const factor = Number($("factor").value);
+    if (krw >= 0 && factor > 0) cost = krw / factor;
+    $("formulaNote").textContent = "成本＝韓元進價 ÷ 追加補貨成本係數。係數 40 已包含追加補貨相關成本估算。";
+  }
+
+  const valid = Number.isFinite(cost) && cost >= 0 &&
+    Number.isFinite(margin) && margin >= 0 && margin < 100 &&
+    (mode === "self" ? Number($("rate").value) > 0 : Number($("factor").value) > 0);
+
+  if (!valid) {
+    $("cost").textContent = "—";
+    $("price").textContent = "—";
+    $("profit").textContent = "—";
+    $("actual").textContent = "—";
+    return;
+  }
+
+  theoretical = cost / (1 - margin / 100);
+  const price = rounded80(theoretical);
+  const profit = price - cost;
+  const actual = price > 0 ? profit / price * 100 : 0;
+
+  $("cost").textContent = fmt(cost);
+  $("price").textContent = fmt(price);
+  $("profit").textContent = fmt(profit);
+  $("actual").textContent = actual.toFixed(1) + "%";
+}
+function setMode(next) {
+  mode = next;
+  const self = mode === "self";
+  $("selfFields").hidden = !self;
+  $("proxyFields").hidden = self;
+  $("selfBtn").classList.toggle("active", self);
+  $("proxyBtn").classList.toggle("active", !self);
+  $("selfBtn").setAttribute("aria-pressed", String(self));
+  $("proxyBtn").setAttribute("aria-pressed", String(!self));
+  calculate();
+}
+["krw","rate","extra","factor","margin"].forEach(id => $(id).addEventListener("input", calculate));
+$("selfBtn").addEventListener("click", () => setMode("self"));
+$("proxyBtn").addEventListener("click", () => setMode("proxy"));
+$("resetBtn").addEventListener("click", () => {
+  $("krw").value = 100000;
+  $("rate").value = 46.5;
+  $("extra").value = 150;
+  $("factor").value = 40;
+  $("margin").value = 60;
+  calculate();
+});
+$("copyBtn").addEventListener("click", async () => {
+  const text = [
+    "DONNA 韓貨成本計算",
+    "採購方式：" + (mode === "self" ? "韓國採購" : "追加補貨"),
+    "韓元進價：₩" + Number($("krw").value || 0).toLocaleString("zh-TW"),
+    "商品成本：" + $("cost").textContent,
+    "建議售價：" + $("price").textContent,
+    "毛利額：" + $("profit").textContent,
+    "實際毛利率：" + $("actual").textContent
+  ].join("\n");
+  try {
+    await navigator.clipboard.writeText(text);
+    $("copyBtn").textContent = "已複製 ✓";
+    setTimeout(() => $("copyBtn").textContent = "複製計算結果", 1600);
+  } catch (e) {
+    window.prompt("請複製以下內容：", text);
+  }
+});
+calculate();
+</script>
+</body>
+</html>
