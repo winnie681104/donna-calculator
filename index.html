@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -8,8 +9,9 @@
 <meta name="apple-mobile-web-app-title" content="DONNA計算機">
 <meta name="theme-color" content="#f4eee8">
 <title>DONNA｜韓貨成本計算機</title>
+
 <style>
-:root{--bg:#f4eee8;--card:#fffdfb;--ink:#39332e;--muted:#8d8178;--line:#e8ded5;--accent:#5b4b40;--soft:#eee4db;--good:#426b54}
+:root{--bg:#f4eee8;--card:#fffdfb;--ink:#39332e;--muted:#8d8178;--line:#e8ded5;--accent:#5b4b40;--soft:#eee4db}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:calc(22px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
 main{max-width:460px;margin:0 auto}
@@ -18,86 +20,75 @@ header{text-align:center;padding:8px 0 18px}
 .card{background:var(--card);border:1px solid rgba(110,90,75,.08);border-radius:18px;padding:18px;margin:13px 0;box-shadow:0 5px 18px rgba(70,50,35,.035)}
 .section-title{font-size:14px;font-weight:700;margin:0 0 14px}
 .switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#eee7e1;padding:5px;border-radius:12px}
-.switch button{border:0;border-radius:9px;padding:12px 8px;background:transparent;color:var(--muted);font-size:14px;font-weight:600}
+.switch button{border:0;border-radius:9px;padding:12px 8px;background:transparent;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer}
 .switch button.active{background:white;color:var(--ink);box-shadow:0 2px 7px rgba(50,35,20,.08)}
 label{display:block;font-size:13px;color:#71665e;margin:14px 0 7px}
 input{width:100%;border:1px solid var(--line);border-radius:11px;padding:13px 12px;font-size:18px;color:var(--ink);background:#fff;font-variant-numeric:tabular-nums;outline:none}
 input:focus{border-color:#a99482;box-shadow:0 0 0 3px rgba(169,148,130,.13)}
-input:disabled{background:#f4f0ec;color:#9b9189}
 .field-note{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .resultbox{background:var(--soft);border-radius:14px;padding:16px;margin-top:12px}
 .result-label{font-size:12px;color:#776a60}
 .result-number{font-size:30px;font-weight:750;letter-spacing:-.5px;margin-top:6px;font-variant-numeric:tabular-nums}
 .resultbox.primary{background:#e8ddd2}
 .resultbox.primary .result-number{font-size:34px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
-.stat{border-top:1px solid var(--line);padding-top:12px}
-.stat .value{font-size:19px;font-weight:700;margin-top:5px;font-variant-numeric:tabular-nums}
-.stat .name{font-size:12px;color:var(--muted)}
-.note{font-size:11px;line-height:1.6;color:var(--muted);margin:12px 2px 0}
-.actions{display:flex;gap:9px;margin-top:14px}
-.actions button{flex:1;border:1px solid var(--line);background:white;border-radius:10px;padding:12px;font-size:13px;color:var(--ink)}
-.actions button.dark{background:var(--accent);color:white;border-color:var(--accent)}
 footer{text-align:center;color:#a3988f;font-size:10px;letter-spacing:1px;padding:18px 0 5px}
 @media(max-width:360px){.result-number{font-size:26px}.resultbox.primary .result-number{font-size:30px}}
 </style>
 </head>
+
 <body>
 <main>
+
 <header>
   <div class="subtitle">KOREA COST CALCULATOR</div>
 </header>
 
 <section class="card">
   <h1 class="section-title">採購方式</h1>
+
   <div class="switch" role="group" aria-label="選擇採購方式">
     <button id="selfBtn" class="active" type="button" aria-pressed="true">韓國採購</button>
     <button id="proxyBtn" type="button" aria-pressed="false">追加補貨</button>
   </div>
 
   <label for="krw">韓元金額（韓元 ₩）</label>
-  <input id="krw" type="number" placeholder="請輸入韓國商品進價">
+  <input id="krw" type="number" min="0" placeholder="請輸入韓國商品進價">
 
   <label for="rate">實際匯率（韓元 ÷ 台幣）</label>
-  <input id="rate" type="number" placeholder="請輸入實際匯率">
+  <input id="rate" type="number" min="0" step="any" placeholder="請輸入實際匯率">
 
   <div id="selfFields">
     <label for="extra">每件額外成本（新台幣）</label>
-    <input id="extra" type="number" inputmode="decimal" min="0" step="1" value="150">
+    <input id="extra" type="number" min="0" step="1" value="150">
     <div class="field-note">韓國採購預設每件加 NT$150，可依實際平均成本調整。</div>
   </div>
 
   <div id="proxyFields" hidden>
     <label for="proxyExtra">每件額外成本（NT$）</label>
-    <input id="proxyExtra" type="number" inputmode="decimal" min="0" step="1" value="100">
+    <input id="proxyExtra" type="number" min="0" step="1" value="100">
     <div class="field-note">追加補貨費 5% 自動計算。</div>
   </div>
-
-  <div id="proxyFields" hidden>
-  <label for="factor">追加補貨成本係數</label>
-  <input id="factor" type="number" inputmode="decimal" min="0.01" step="0.1" value="40">
-  <div class="field-note">以韓元進價 ÷ 上方成本係數換算台幣成本；係數可自行修改。</div>
-
-  <label for="proxyExtra">每件額外成本（NT$）</label>
-  <input id="proxyExtra" type="number" inputmode="decimal" min="0" step="1" value="100">
-</div>
 </section>
 
-  <section class="card" aria-live="polite">
+<section class="card" aria-live="polite">
   <h2 class="section-title">計算結果</h2>
 
   <div class="resultbox">
     <div class="result-label">換算後商品成本</div>
-    <div class="result-number" id="cost">NT$2,301</div>
+    <div class="result-number" id="cost">—</div>
   </div>
 
   <div class="resultbox primary">
     <div class="result-label">建議販售價格</div>
-    <div class="result-number" id="price">NT$7,380</div>
+    <div class="result-number" id="price">—</div>
   </div>
-
 </section>
+
+<footer>DONNA BOUTIQUE · MADE FOR DAILY USE</footer>
+
+</main>
+
+<script>
 const $ = id => document.getElementById(id);
 let mode = "self";
 
@@ -121,8 +112,57 @@ function calculate() {
       cost = krw / rate + extra;
     }
   } else {
+    extra = Number($("proxyExtra").value);
 
-  <footer>DONNA BOUTIQUE · MADE FOR DAILY USE</footer>
-</main>
+    if (krw >= 0 && rate > 0 && extra >= 0) {
+      cost = krw * 1.05 / rate + extra;
+    }
+  }
+
+  const valid =
+    Number.isFinite(krw) && krw >= 0 &&
+    Number.isFinite(rate) && rate > 0 &&
+    Number.isFinite(extra) && extra >= 0 &&
+    Number.isFinite(cost);
+
+  if (!valid) {
+    $("cost").textContent = "—";
+    $("price").textContent = "—";
+    return;
+  }
+
+  const price = rounded80(cost * 3.2);
+
+  $("cost").textContent = fmt(cost);
+  $("price").textContent = fmt(price);
+}
+
+function setMode(next) {
+  mode = next;
+
+  const self = mode === "self";
+
+  $("selfFields").hidden = !self;
+  $("proxyFields").hidden = self;
+
+  $("selfBtn").classList.toggle("active", self);
+  $("proxyBtn").classList.toggle("active", !self);
+
+  $("selfBtn").setAttribute("aria-pressed", String(self));
+  $("proxyBtn").setAttribute("aria-pressed", String(!self));
+
+  calculate();
+}
+
+["krw", "rate", "extra", "proxyExtra"].forEach(id => {
+  $(id).addEventListener("input", calculate);
+});
+
+$("selfBtn").addEventListener("click", () => setMode("self"));
+$("proxyBtn").addEventListener("click", () => setMode("proxy"));
+
+calculate();
+</script>
+
 </body>
 </html>
