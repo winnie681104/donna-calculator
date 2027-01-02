@@ -117,7 +117,7 @@ function calculate() {
   const krw = Number($("krw").value);
   let cost = NaN;
 
-  if (mode === "self") {
+   if (mode === "self") {
     const rate = Number($("rate").value);
     const extra = Number($("extra").value);
 
@@ -129,28 +129,28 @@ function calculate() {
       "成本＝韓元進價 ÷ 實際匯率 ＋ 每件額外成本。";
 
   } else {
-    const factor = Number($("factor").value);
-const extra = Number($("proxyExtra").value);
+    const rate = Number($("rate").value);
+    const extra = Number($("proxyExtra").value);
 
-if (krw >= 0 && factor > 0 && extra >= 0) {
-  cost = krw / factor + extra;
-}
+    if (krw >= 0 && rate > 0 && extra >= 0) {
+      cost = krw * 1.05 / rate + extra;
+    }
 
     $("formulaNote").textContent =
-      "成本＝韓元進價 ÷ 追加補貨成本係數。係數可自行修改。";
+      "成本＝韓元進價 × 1.05 ÷ 實際匯率 ＋ 每件額外成本（含5%追加費）。";
   }
 
   const valid = Number.isFinite(cost) && cost >= 0 &&
+    Number($("rate").value) > 0 &&
     (mode === "self"
-      ? Number($("rate").value) > 0
-      : Number($("factor").value) > 0);
+      ? Number($("extra").value) >= 0
+      : Number($("proxyExtra").value) >= 0);
 
   if (!valid) {
     $("cost").textContent = "—";
     $("price").textContent = "—";
     return;
   }
-
   const theoretical = cost * 3.2;
   const price = rounded80(theoretical);
 
