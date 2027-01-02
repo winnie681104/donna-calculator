@@ -59,12 +59,19 @@ footer{text-align:center;color:#a3988f;font-size:10px;letter-spacing:1px;padding
   <label for="krw">韓元金額（韓元 ₩）</label>
   <input id="krw" type="number" placeholder="請輸入韓國商品進價">
 
+  <label for="rate">實際匯率（韓元 ÷ 台幣）</label>
+  <input id="rate" type="number" placeholder="請輸入實際匯率">
+
   <div id="selfFields">
-    <label for="rate">實際匯率（韓元 ÷ 台幣）</label>
-    <input id="rate" type="number" placeholder="請輸入實際匯率">
     <label for="extra">每件額外成本（新台幣）</label>
     <input id="extra" type="number" inputmode="decimal" min="0" step="1" value="150">
     <div class="field-note">韓國採購預設每件加 NT$150，可依實際平均成本調整。</div>
+  </div>
+
+  <div id="proxyFields" hidden>
+    <label for="proxyExtra">每件額外成本（NT$）</label>
+    <input id="proxyExtra" type="number" inputmode="decimal" min="0" step="1" value="100">
+    <div class="field-note">追加補貨費 5% 自動計算。</div>
   </div>
 
   <div id="proxyFields" hidden>
@@ -91,7 +98,6 @@ footer{text-align:center;color:#a3988f;font-size:10px;letter-spacing:1px;padding
   </div>
 
 </section>
-<script>
 const $ = id => document.getElementById(id);
 let mode = "self";
 
@@ -102,69 +108,19 @@ function rounded80(n) {
 }
 
 function calculate() {
-  const krw = Number($("krw").value);
-  let cost = NaN;
+  const krw = $("krw").value.trim() === "" ? NaN : Number($("krw").value);
+  const rate = $("rate").value.trim() === "" ? NaN : Number($("rate").value);
 
-   if (mode === "self") {
-    const rate = Number($("rate").value);
-    const extra = Number($("extra").value);
+  let cost = NaN;
+  let extra = NaN;
+
+  if (mode === "self") {
+    extra = Number($("extra").value);
 
     if (krw >= 0 && rate > 0 && extra >= 0) {
       cost = krw / rate + extra;
     }
-
-      } else {
-    const rate = Number($("rate").value);
-    const extra = Number($("proxyExtra").value);
-
-    if (krw >= 0 && rate > 0 && extra >= 0) {
-      cost = krw * 1.05 / rate + extra;
-    }
-
-     const valid = Number.isFinite(cost) && cost >= 0 &&
-    Number($("rate").value) > 0 &&
-    (mode === "self"
-      ? Number($("extra").value) >= 0
-      : Number($("proxyExtra").value) >= 0);
-
-  if (!valid) {
-    $("cost").textContent = "—";
-    $("price").textContent = "—";
-    return;
-  }
-  const theoretical = cost * 3.2;
-  const price = rounded80(theoretical);
-
-  $("cost").textContent = fmt(cost);
-  $("price").textContent = fmt(price);
-}
-
-function setMode(next) {
-  mode = next;
-
-  const self = mode === "self";
-
-  $("selfFields").hidden = !self;
-  $("proxyFields").hidden = self;
-
-  $("selfBtn").classList.toggle("active", self);
-  $("proxyBtn").classList.toggle("active", !self);
-
-  $("selfBtn").setAttribute("aria-pressed", String(self));
-  $("proxyBtn").setAttribute("aria-pressed", String(!self));
-
-  calculate();
-}
-
-["krw", "rate", "extra", "factor", "proxyExtra"].forEach(id => {
-  $(id).addEventListener("input", calculate);
-});
-
-$("selfBtn").addEventListener("click", () => setMode("self"));
-$("proxyBtn").addEventListener("click", () => setMode("proxy"));
-
-calculate();
-</script>
+  } else {
 
   <footer>DONNA BOUTIQUE · MADE FOR DAILY USE</footer>
 </main>
