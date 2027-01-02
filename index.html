@@ -90,10 +90,6 @@ footer{text-align:center;color:#a3988f;font-size:10px;letter-spacing:1px;padding
     <div class="result-number" id="price">NT$7,380</div>
   </div>
 
-  <p class="note" id="formulaNote">
-    成本＝韓元進價 ÷ 實際匯率 ＋ 每件額外成本。
-  </p>
-
 </section>
 <script>
 const $ = id => document.getElementById(id);
@@ -117,10 +113,7 @@ function calculate() {
       cost = krw / rate + extra;
     }
 
-    $("formulaNote").textContent =
-      "成本＝韓元進價 ÷ 實際匯率 ＋ 每件額外成本。";
-
-  } else {
+      } else {
     const rate = Number($("rate").value);
     const extra = Number($("proxyExtra").value);
 
@@ -128,11 +121,7 @@ function calculate() {
       cost = krw * 1.05 / rate + extra;
     }
 
-    $("formulaNote").textContent =
-      "成本＝韓元進價 × 1.05 ÷ 實際匯率 ＋ 每件額外成本（含5%追加費）。";
-  }
-
-  const valid = Number.isFinite(cost) && cost >= 0 &&
+     const valid = Number.isFinite(cost) && cost >= 0 &&
     Number($("rate").value) > 0 &&
     (mode === "self"
       ? Number($("extra").value) >= 0
